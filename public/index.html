@@ -106,7 +106,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 <main class="main">
 <header class="topbar"><label class="search"><span aria-hidden="true">⌕</span><input id="search" placeholder="Search stations or genres..." aria-label="Search stations"></label><div class="status"><span class="dot"></span><span>STATIONS IN DEVELOPMENT</span></div></header>
 <section class="hero"><div class="hero-inner"><div class="eyebrow">A whole world of sound</div><h1>Your music.<br><span>Your world.</span></h1><p>Find your frequency. Explore unique genre-inspired spaces designed for a future of nonstop music — without the ads.</p><button class="hero-cta" id="explore">Explore stations →</button></div></section>
-<section id="browse"><div class="section-head"><div><h2 id="section-title">Find your frequency</h2><p id="section-desc">Every genre has its own atmosphere.</p></div><span class="tiny" id="count">6 stations</span></div><div id="stations" class="grid"></div></section>
+<section id="browse"><div class="section-head"><div><h2 id="section-title">Find your frequency</h2><p id="section-desc">Every genre has its own atmosphere.</p></div><span class="tiny" id="count">4 stations</span></div><div id="stations" class="grid"></div></section>
 <section class="about" id="info"><div><b>✦ Built for music lovers.</b><p>OnlyMusic.party is in development. Station themes are ready to explore; audio streams will be connected later.</p></div><span class="pill">EARLY PREVIEW</span></section>
 <footer class="footer">© <span id="year"></span> OnlyMusic.party · Just music. No ads. 24/7.</footer>
 </main></div>
@@ -142,22 +142,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 <div id="pop-lyrics-panel" class="lyrics-panel"><h3>♫ Lyrics</h3><p>Lyrics will appear here when a track is playing and licensed lyrics are available.</p></div>
 <p class="station-note">Preview mode · Streaming audio and track artwork are coming soon.</p>
 </div></section>
-<section id="rap-screen" class="station-screen genre-screen" data-genre="rap" aria-label="Rap radio station" aria-hidden="true" style="--genre-start:#2c221e;--genre-mid:#845029;--genre-end:#28202c;--genre-tint:rgba(88,49,22,.46)">
-<header class="station-head"><button class="back-stations genre-back">← All stations</button><div class="station-kicker">🎤 RAP RADIO</div></header>
-<div class="station-body">
-<div class="station-panel">
-<div class="station-cover" role="img" aria-label="Placeholder album cover artwork">🎤</div>
-<div class="station-meta">
-<span class="label">RAP RADIO</span><h3>Your next favorite song</h3><p>Music coming soon</p>
-<div class="station-buttons">
-<button class="primary genre-play" title="Play or pause radio">▶ <span class="control-text">Play</span></button>
-<button class="genre-fav" aria-pressed="false" title="Favorite this station">♡ <span class="control-text">Favorite</span></button>
-<button class="genre-lyrics" aria-expanded="false" aria-controls="rap-lyrics-panel" title="Show lyrics">▤ <span class="control-text">Lyrics</span></button>
-<label class="volume-wrap" for="rap-volume">♬ <input type="range" id="rap-volume" class="genre-volume" min="0" max="100" value="70" aria-label="Volume"></label>
-</div></div></div>
-<div id="rap-lyrics-panel" class="lyrics-panel"><h3>♫ Lyrics</h3><p>Lyrics will appear here when a track is playing and licensed lyrics are available.</p></div>
-<p class="station-note">Preview mode · Streaming audio and track artwork are coming soon.</p>
-</div></section>
+
 <section id="lofi-screen" class="station-screen genre-screen" data-genre="lofi" aria-label="LoFi radio station" aria-hidden="true" style="--genre-start:#443348;--genre-mid:#956c73;--genre-end:#4e3c52;--genre-tint:rgba(77,49,70,.44)">
 <header class="station-head"><button class="back-stations genre-back">← All stations</button><div class="station-kicker">☕ LOFI RADIO</div></header>
 <div class="station-body">
@@ -200,7 +185,6 @@ const stations=[
 {id:'rock',name:'Rock & Metal',genre:'Rock / Alternative / Metal',subtitle:'Loud riffs, raw energy, and heavy anthems.',icon:'⚡',color:'#fb6878',art:'linear-gradient(135deg,#170f1b 0%,#69253b 52%,#d04b42 100%)',tag:'TURN IT UP'},
 {id:'jpop',name:'J-Pop & Anime',genre:'Japanese Pop / Anime',subtitle:'Opening themes, catchy hooks, and Tokyo nights.',icon:'🌸',color:'#ffa5d4',art:'linear-gradient(135deg,#3d2e7a 0%,#b75bba 54%,#f69cc3 100%)',tag:'TOKYO VIBES'},
 {id:'pop',name:'Pop',genre:'Pop / Chart Hits',subtitle:'Big choruses, bright melodies, and feel-good hits.',icon:'✨',color:'#b38dff',art:'linear-gradient(135deg,#30235e 0%,#7546bd 53%,#db73c9 100%)',tag:'GOOD VIBES'},
-{id:'rap',name:'Rap',genre:'Hip-Hop / Rap',subtitle:'Hard-hitting beats, sharp verses, and street energy.',icon:'🎤',color:'#f2b66d',art:'linear-gradient(135deg,#211a22 0%,#68402e 54%,#c18a3a 100%)',tag:'BASS HEAVY'},
 {id:'lofi',name:'LoFi',genre:'Lo-Fi / Chill / Study',subtitle:'Soft beats for rainy nights and quiet focus.',icon:'☕',color:'#f6ae7e',art:'linear-gradient(135deg,#392d4b 0%,#865d6e 53%,#df9a73 100%)',tag:'SLOW DOWN'}];
 let chosen=null;let view='all';let term='';
 let currentSong=null; // Populated by live now-playing metadata when streaming is connected.
