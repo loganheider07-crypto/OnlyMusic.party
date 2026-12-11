@@ -78,6 +78,17 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .station-head{padding:17px}
 }
 @media(max-width:420px){.station-buttons .control-text{display:none}.station-buttons button{min-width:46px;justify-content:center}.station-panel{padding:19px}}
+
+/* Other genre stations: same Apple-inspired glass player, no background images */
+.genre-screen:before{
+  background-image:linear-gradient(135deg,var(--genre-start) 0%,var(--genre-mid) 55%,var(--genre-end) 100%);
+  background-size:cover;background-position:center;position:fixed
+}
+.genre-screen:after{background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.055),transparent 65%)}
+.genre-screen .station-cover{background:linear-gradient(135deg,var(--genre-mid),var(--genre-start));box-shadow:0 18px 48px rgba(0,0,0,.24)}
+.genre-screen .station-panel{background:linear-gradient(135deg,rgba(28,31,51,.35),var(--genre-tint));border-color:rgba(255,255,255,.32)}
+.genre-screen .station-kicker{background:rgba(20,18,32,.32)}
+@media(prefers-reduced-motion:reduce){.genre-screen *{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -96,6 +107,70 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 <section class="about" id="info"><div><b>✦ Built for music lovers.</b><p>OnlyMusic.party is in development. Station themes are ready to explore; audio streams will be connected later.</p></div><span class="pill">EARLY PREVIEW</span></section>
 <footer class="footer">© <span id="year"></span> OnlyMusic.party · Just music. No ads. 24/7.</footer>
 </main></div>
+<section id="rock-screen" class="station-screen genre-screen" data-genre="rock" aria-label="Rock & Metal radio station" aria-hidden="true" style="--genre-start:#33121e;--genre-mid:#7c2937;--genre-end:#23192e;--genre-tint:rgba(108,25,43,.48)">
+<header class="station-head"><button class="back-stations genre-back">← All stations</button><div class="station-kicker">⚡ ROCK & METAL RADIO</div></header>
+<div class="station-body">
+<div class="station-panel">
+<div class="station-cover" role="img" aria-label="Placeholder album cover artwork">⚡</div>
+<div class="station-meta">
+<span class="label">ROCK & METAL RADIO</span><h3>Your next favorite song</h3><p>Music coming soon</p>
+<div class="station-buttons">
+<button class="primary genre-play" title="Play or pause radio">▶ <span class="control-text">Play</span></button>
+<button class="genre-fav" aria-pressed="false" title="Favorite this station">♡ <span class="control-text">Favorite</span></button>
+<button class="genre-lyrics" aria-expanded="false" aria-controls="rock-lyrics-panel" title="Show lyrics">▤ <span class="control-text">Lyrics</span></button>
+<label class="volume-wrap" for="rock-volume">♬ <input type="range" id="rock-volume" class="genre-volume" min="0" max="100" value="70" aria-label="Volume"></label>
+</div></div></div>
+<div id="rock-lyrics-panel" class="lyrics-panel"><h3>♫ Lyrics</h3><p>Lyrics will appear here when a track is playing and licensed lyrics are available.</p></div>
+<p class="station-note">Preview mode · Streaming audio and track artwork are coming soon.</p>
+</div></section>
+<section id="pop-screen" class="station-screen genre-screen" data-genre="pop" aria-label="Pop radio station" aria-hidden="true" style="--genre-start:#3d245f;--genre-mid:#9450ab;--genre-end:#49368e;--genre-tint:rgba(91,39,119,.43)">
+<header class="station-head"><button class="back-stations genre-back">← All stations</button><div class="station-kicker">✨ POP RADIO</div></header>
+<div class="station-body">
+<div class="station-panel">
+<div class="station-cover" role="img" aria-label="Placeholder album cover artwork">✨</div>
+<div class="station-meta">
+<span class="label">POP RADIO</span><h3>Your next favorite song</h3><p>Music coming soon</p>
+<div class="station-buttons">
+<button class="primary genre-play" title="Play or pause radio">▶ <span class="control-text">Play</span></button>
+<button class="genre-fav" aria-pressed="false" title="Favorite this station">♡ <span class="control-text">Favorite</span></button>
+<button class="genre-lyrics" aria-expanded="false" aria-controls="pop-lyrics-panel" title="Show lyrics">▤ <span class="control-text">Lyrics</span></button>
+<label class="volume-wrap" for="pop-volume">♬ <input type="range" id="pop-volume" class="genre-volume" min="0" max="100" value="70" aria-label="Volume"></label>
+</div></div></div>
+<div id="pop-lyrics-panel" class="lyrics-panel"><h3>♫ Lyrics</h3><p>Lyrics will appear here when a track is playing and licensed lyrics are available.</p></div>
+<p class="station-note">Preview mode · Streaming audio and track artwork are coming soon.</p>
+</div></section>
+<section id="rap-screen" class="station-screen genre-screen" data-genre="rap" aria-label="Rap radio station" aria-hidden="true" style="--genre-start:#2c221e;--genre-mid:#845029;--genre-end:#28202c;--genre-tint:rgba(88,49,22,.46)">
+<header class="station-head"><button class="back-stations genre-back">← All stations</button><div class="station-kicker">🎤 RAP RADIO</div></header>
+<div class="station-body">
+<div class="station-panel">
+<div class="station-cover" role="img" aria-label="Placeholder album cover artwork">🎤</div>
+<div class="station-meta">
+<span class="label">RAP RADIO</span><h3>Your next favorite song</h3><p>Music coming soon</p>
+<div class="station-buttons">
+<button class="primary genre-play" title="Play or pause radio">▶ <span class="control-text">Play</span></button>
+<button class="genre-fav" aria-pressed="false" title="Favorite this station">♡ <span class="control-text">Favorite</span></button>
+<button class="genre-lyrics" aria-expanded="false" aria-controls="rap-lyrics-panel" title="Show lyrics">▤ <span class="control-text">Lyrics</span></button>
+<label class="volume-wrap" for="rap-volume">♬ <input type="range" id="rap-volume" class="genre-volume" min="0" max="100" value="70" aria-label="Volume"></label>
+</div></div></div>
+<div id="rap-lyrics-panel" class="lyrics-panel"><h3>♫ Lyrics</h3><p>Lyrics will appear here when a track is playing and licensed lyrics are available.</p></div>
+<p class="station-note">Preview mode · Streaming audio and track artwork are coming soon.</p>
+</div></section>
+<section id="lofi-screen" class="station-screen genre-screen" data-genre="lofi" aria-label="LoFi radio station" aria-hidden="true" style="--genre-start:#443348;--genre-mid:#956c73;--genre-end:#4e3c52;--genre-tint:rgba(77,49,70,.44)">
+<header class="station-head"><button class="back-stations genre-back">← All stations</button><div class="station-kicker">☕ LOFI RADIO</div></header>
+<div class="station-body">
+<div class="station-panel">
+<div class="station-cover" role="img" aria-label="Placeholder album cover artwork">☕</div>
+<div class="station-meta">
+<span class="label">LOFI RADIO</span><h3>Your next favorite song</h3><p>Music coming soon</p>
+<div class="station-buttons">
+<button class="primary genre-play" title="Play or pause radio">▶ <span class="control-text">Play</span></button>
+<button class="genre-fav" aria-pressed="false" title="Favorite this station">♡ <span class="control-text">Favorite</span></button>
+<button class="genre-lyrics" aria-expanded="false" aria-controls="lofi-lyrics-panel" title="Show lyrics">▤ <span class="control-text">Lyrics</span></button>
+<label class="volume-wrap" for="lofi-volume">♬ <input type="range" id="lofi-volume" class="genre-volume" min="0" max="100" value="70" aria-label="Volume"></label>
+</div></div></div>
+<div id="lofi-lyrics-panel" class="lyrics-panel"><h3>♫ Lyrics</h3><p>Lyrics will appear here when a track is playing and licensed lyrics are available.</p></div>
+<p class="station-note">Preview mode · Streaming audio and track artwork are coming soon.</p>
+</div></section>
 <section id="jpop-screen" class="station-screen" aria-label="J-Pop & Anime radio station" aria-hidden="true">
 <header class="station-head"><button id="jpop-back" class="back-stations">← All stations</button><div class="station-kicker">🌸 J-POP & ANIME</div></header>
 <div class="station-body">
@@ -135,7 +210,7 @@ $('section-desc').textContent=view==='favorites'?'Your saved station themes.':vi
 $('count').textContent=displayed.length+' station'+(displayed.length===1?'':'s');
 list.innerHTML=displayed.length?displayed.map(s=>`<article class="station" style="--station:${s.color};--art:${s.art}"><div class="art"><span class="tag">${s.tag}</span><span class="art-icon" aria-hidden="true">${s.icon}</span><button class="play" data-choose="${s.id}" aria-label="Select ${s.name}">▶</button></div><div class="station-info"><div class="station-title"><h3>${s.name}</h3><button class="heart ${favorites.has(s.id)?'saved':''}" data-fave="${s.id}" aria-label="${favorites.has(s.id)?'Remove':'Add'} ${s.name} ${favorites.has(s.id)?'from':'to'} favorites">${favorites.has(s.id)?'♥':'♡'}</button></div><p>${s.subtitle}</p><div class="station-bottom"><span class="small-dot"></span> COMING SOON <span aria-hidden="true">·</span> ${s.genre}</div></div></article>`).join(''):'<div class="empty" style="grid-column:1/-1">No stations found. Try a different search or save some favorites. ♡</div>';
 }
-function choose(id){const s=stations.find(x=>x.id===id);if(!s)return;chosen=s;$('current-name').textContent=s.name+' Radio';$('current-detail').textContent=s.genre+' · Stream coming soon';$('cover').textContent=s.icon;$('cover').style.background=s.art;document.documentElement.style.setProperty('--accent',s.color);document.documentElement.style.setProperty('--glow',s.color+'29');if(s.id==='jpop')openJpop();else closeJpop();showToast(s.name+' selected. Audio streaming has not been connected yet.')}
+function choose(id){const s=stations.find(x=>x.id===id);if(!s)return;chosen=s;$('current-name').textContent=s.name+' Radio';$('current-detail').textContent=s.genre+' · Stream coming soon';$('cover').textContent=s.icon;$('cover').style.background=s.art;document.documentElement.style.setProperty('--accent',s.color);document.documentElement.style.setProperty('--glow',s.color+'29');closeAllStations();if(s.id==='jpop')openJpop();else openGenre(s.id);showToast(s.name+' selected. Audio streaming has not been connected yet.')}
 list.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.fave){favorites.has(b.dataset.fave)?favorites.delete(b.dataset.fave):favorites.add(b.dataset.fave);save();render();return}if(b&&b.dataset.choose){choose(b.dataset.choose);return}const card=e.target.closest('.station');if(card){const pick=card.querySelector('[data-choose]');if(pick)choose(pick.dataset.choose)}});
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));if(view==='about'){$('info').scrollIntoView({behavior:'smooth',block:'center'})}else{$('browse').scrollIntoView({behavior:'smooth',block:'start'})}render()}));
 $('search').addEventListener('input',e=>{term=e.target.value.toLowerCase().trim();render()});
@@ -153,6 +228,37 @@ $('jpop-lyrics').addEventListener('click',()=>{const open=$('jpop-lyrics-panel')
 $('jpop-volume').addEventListener('input',e=>{$('volume').value=e.target.value});
 $('volume').addEventListener('input',e=>{$('jpop-volume').value=e.target.value});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('jpop-screen').classList.contains('open'))closeJpop()});
+
+function closeAllStations(){
+  closeJpop();
+  document.querySelectorAll('.genre-screen.open').forEach(p=>{p.classList.remove('open');p.setAttribute('aria-hidden','true')});
+  document.body.style.overflow='';
+}
+function openGenre(id){
+  const p=document.getElementById(id+'-screen');if(!p)return;
+  p.classList.add('open');p.setAttribute('aria-hidden','false');
+  const fav=p.querySelector('.genre-fav');const saved=favorites.has(id);
+  fav.setAttribute('aria-pressed',String(saved));fav.innerHTML=saved?'♥ <span class="control-text">Favorited</span>':'♡ <span class="control-text">Favorite</span>';
+  p.querySelector('.genre-volume').value=$('volume').value;
+  document.body.style.overflow='hidden';
+}
+document.querySelectorAll('.genre-screen').forEach(p=>{
+  const id=p.dataset.genre;
+  p.querySelector('.genre-back').addEventListener('click',()=>{closeAllStations();$('browse').scrollIntoView({behavior:'smooth'})});
+  p.querySelector('.genre-play').addEventListener('click',()=>showToast('The '+stations.find(s=>s.id===id).name+' stream is not connected yet.'));
+  p.querySelector('.genre-fav').addEventListener('click',()=>{
+    favorites.has(id)?favorites.delete(id):favorites.add(id);save();render();
+    const saved=favorites.has(id),b=p.querySelector('.genre-fav');
+    b.setAttribute('aria-pressed',String(saved));b.innerHTML=saved?'♥ <span class="control-text">Favorited</span>':'♡ <span class="control-text">Favorite</span>';
+  });
+  p.querySelector('.genre-lyrics').addEventListener('click',()=>{
+    const visible=p.querySelector('.lyrics-panel').classList.toggle('open');
+    p.querySelector('.genre-lyrics').setAttribute('aria-expanded',String(visible));
+  });
+  p.querySelector('.genre-volume').addEventListener('input',e=>{$('volume').value=e.target.value});
+});
+$('volume').addEventListener('input',e=>document.querySelectorAll('.genre-volume').forEach(v=>v.value=e.target.value));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.genre-screen.open'))closeAllStations()});
 $('year').textContent=new Date().getFullYear();render();
 </script>
 </body></html>
