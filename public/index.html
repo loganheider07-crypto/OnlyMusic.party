@@ -89,7 +89,10 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .genre-screen .station-panel{background:linear-gradient(135deg,rgba(28,31,51,.35),var(--genre-tint));border-color:rgba(255,255,255,.32)}
 .genre-screen .station-kicker{background:rgba(20,18,32,.32)}
 @media(prefers-reduced-motion:reduce){.genre-screen *{scroll-behavior:auto}}
-.station-buttons button:disabled{opacity:.58;cursor:not-allowed}.station-buttons button:disabled:hover{background:rgba(255,255,255,.14)}.favorite-song-art{height:175px;width:100%;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(135deg,#362657,#24253f 55%,#512e67)}.favorite-song-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.favorite-song-art img[hidden],.favorite-art-fallback[hidden]{display:none}.favorite-art-fallback{font-size:62px;color:#d9c0ff;text-shadow:0 6px 22px #0a091f}.favorite-song-card .station-info p{min-height:0}</style>
+.station-buttons button:disabled{opacity:.58;cursor:not-allowed}.station-buttons button:disabled:hover{background:rgba(255,255,255,.14)}.favorite-song-art{height:175px;width:100%;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(135deg,#362657,#24253f 55%,#512e67)}.favorite-song-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.favorite-song-art img[hidden],.favorite-art-fallback[hidden]{display:none}.favorite-art-fallback{font-size:62px;color:#d9c0ff;text-shadow:0 6px 22px #0a091f}.favorite-song-card .station-info p{min-height:0}
+/* Artwork should fill its slot when actual radio metadata is available. */
+.station-cover img,.cover img{display:block;width:100%;height:100%;object-fit:cover}
+</style>
 </head>
 <body>
 <div class="app">
@@ -236,19 +239,19 @@ list.innerHTML=displayed.length?displayed.map(s=>`<article class="station" style
 }
 function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
-function choose(id){const s=stations.find(x=>x.id===id);if(!s)return;chosen=s;$('current-name').textContent=s.name+' Radio';$('current-detail').textContent=s.genre+' · Stream coming soon';$('cover').textContent=s.icon;$('cover').style.background=s.art;document.documentElement.style.setProperty('--accent',s.color);document.documentElement.style.setProperty('--glow',s.color+'29');closeAllStations();if(s.id==='jpop')openJpop();else openGenre(s.id);setCurrentSong(null);showToast(s.name+' selected. Audio streaming has not been connected yet.')}
+function choose(id){const s=stations.find(x=>x.id===id);if(!s)return;chosen=s;$('current-name').textContent=s.name+' Radio';$('current-detail').textContent=s.genre+' · Stream coming soon';$('cover').textContent=s.icon;$('cover').style.background=s.art;document.documentElement.style.setProperty('--accent',s.color);document.documentElement.style.setProperty('--glow',s.color+'29');closeAllStations();if(s.id==='jpop')openJpop();else openGenre(s.id);setCurrentSong(null);if(window.OMP)window.OMP.choose(s)}
 list.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.choose){choose(b.dataset.choose);return}const card=e.target.closest('.station');if(card){const pick=card.querySelector('[data-choose]');if(pick)choose(pick.dataset.choose)}});
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));if(view==='about'){$('info').scrollIntoView({behavior:'smooth',block:'center'})}else{$('browse').scrollIntoView({behavior:'smooth',block:'start'})}render()}));
 $('search').addEventListener('input',e=>{term=e.target.value.toLowerCase().trim();render()});
 $('explore').addEventListener('click',()=>$('browse').scrollIntoView({behavior:'smooth'}));
-$('play').addEventListener('click',()=>showToast(chosen?'The '+chosen.name+' stream is not live yet. We will connect audio next.':'Choose a station first. Audio streaming is coming soon.'));
+$('play').addEventListener('click',()=>window.OMP?window.OMP.toggle():showToast('Radio player is loading.'));
 function shift(dir){const index=chosen?stations.findIndex(s=>s.id===chosen.id):0;choose(stations[(index+dir+stations.length)%stations.length].id)}
 $('prev').addEventListener('click',()=>shift(-1));$('next').addEventListener('click',()=>shift(1));
 
 function openJpop(){const p=$('jpop-screen');p.classList.add('open');p.setAttribute('aria-hidden','false');updateSongFavoriteButtons();document.body.style.overflow='hidden'}
 function closeJpop(){const p=$('jpop-screen');p.classList.remove('open');p.setAttribute('aria-hidden','true');document.body.style.overflow=''}
 $('jpop-back').addEventListener('click',()=>{closeJpop();$('browse').scrollIntoView({behavior:'smooth'})});
-$('jpop-play').addEventListener('click',()=>showToast('J-Pop & Anime streaming is not connected yet. The play/pause control is ready for a future stream.'));
+$('jpop-play').addEventListener('click',()=>window.OMP?window.OMP.toggle():showToast('Radio player is loading.'));
 $('jpop-fav').addEventListener('click',toggleCurrentSongFavorite);
 $('jpop-lyrics').addEventListener('click',()=>{const open=$('jpop-lyrics-panel').classList.toggle('open');$('jpop-lyrics').setAttribute('aria-expanded',String(open))});
 $('jpop-volume').addEventListener('input',e=>{$('volume').value=e.target.value});
@@ -270,7 +273,7 @@ function openGenre(id){
 document.querySelectorAll('.genre-screen').forEach(p=>{
   const id=p.dataset.genre;
   p.querySelector('.genre-back').addEventListener('click',()=>{closeAllStations();$('browse').scrollIntoView({behavior:'smooth'})});
-  p.querySelector('.genre-play').addEventListener('click',()=>showToast('The '+stations.find(s=>s.id===id).name+' stream is not connected yet.'));
+  p.querySelector('.genre-play').addEventListener('click',()=>window.OMP?window.OMP.toggle():showToast('Radio player is loading.'));
   p.querySelector('.genre-fav').addEventListener('click',toggleCurrentSongFavorite);
   p.querySelector('.genre-lyrics').addEventListener('click',()=>{
     const visible=p.querySelector('.lyrics-panel').classList.toggle('open');
@@ -282,4 +285,5 @@ $('volume').addEventListener('input',e=>document.querySelectorAll('.genre-volume
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.genre-screen.open'))closeAllStations()});
 $('year').textContent=new Date().getFullYear();render();updateSongFavoriteButtons();
 </script>
+<script src="/streaming.js" defer></script>
 </body></html>
