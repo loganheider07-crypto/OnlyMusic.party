@@ -79,6 +79,9 @@ async function toggle(){
  try{if(audio.src!==state.feed){audio.src=state.feed}audio.volume=Number($("volume")?.value||70)/100;await audio.play();refreshButton()}
  catch(e){msg("Could not start radio playback. Check the stream URL and HTTPS settings.");console.warn(e)}
 }
+document.querySelectorAll('#volume,#jpop-volume,.genre-volume').forEach(slider=>{
+ slider.addEventListener('input',e=>{audio.volume=Number(e.target.value)/100});
+});
 audio.addEventListener("play",refreshButton);audio.addEventListener("pause",refreshButton);
 audio.addEventListener("error",()=>{refreshButton();if(audio.src)msg("Stream playback failed. Check station status and SSL.")});
 window.OMP={choose,toggle,stop,nowPlaying:()=>getNowPlaying(state.station?.id,state.request)};
