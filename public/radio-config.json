@@ -1,0 +1,11 @@
+{
+  "_instructions": "Set baseUrl to your public HTTPS AzuraCast address (e.g. https://radio.example.com). Station values are AzuraCast shortcodes; change to match your actual station shortcodes. All streams remain disabled until configured.",
+  "baseUrl": "",
+  "stations": {
+    "rock": "rock",
+    "jpop": "jpop",
+    "pop": "pop",
+    "rap": "rap",
+    "lofi": "lofi"
+  }
+}
