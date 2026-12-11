@@ -42,6 +42,42 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .lyrics-panel{display:none;width:100%;background:#101b31cf;border:1px solid #ffffff50;border-radius:18px;padding:22px 26px;backdrop-filter:blur(18px)}.lyrics-panel.open{display:block}.lyrics-panel h3{font-size:19px;margin-bottom:9px}.lyrics-panel p{font-size:13px;line-height:1.7;color:#dbe3f5;margin:0}
 .station-note{font-size:12px;color:#e5eafb;text-shadow:0 2px 10px #000}
 @media(max-width:720px){.station-screen{bottom:92px}.station-head{padding:18px}.station-body{margin:auto auto 22px}.station-panel{gap:15px;align-items:flex-start;flex-direction:column}.station-cover{width:105px;height:105px;font-size:46px}.station-body h2{letter-spacing:-2px}.station-sub{font-size:13px}.station-buttons{gap:8px}.station-buttons button{padding:9px 11px}.station-kicker{font-size:9px}}
+
+/* Concept-inspired centered glass player, preserving the landscape */
+.station-screen:before{background-image:linear-gradient(0deg,rgba(8,16,29,.18),rgba(8,16,29,.07)),url('/jpop-background.webp');background-position:center center;background-size:cover;position:fixed}
+.station-screen:after{background:transparent}
+.station-screen{bottom:0}
+.station-head{padding:25px clamp(18px,4vw,64px)}
+.station-body{width:min(1080px,calc(100% - 36px));margin:auto;align-items:center;gap:15px;padding-bottom:30px}
+.station-panel{min-height:270px;border-radius:38px;padding:clamp(22px,4.3vw,52px);background:rgba(252,253,255,.9);border:1px solid rgba(255,255,255,.9);color:#161c2b;box-shadow:0 24px 75px #1025443c;gap:clamp(23px,4vw,52px);backdrop-filter:blur(25px)}
+.station-cover{width:clamp(145px,19vw,218px);height:clamp(145px,19vw,218px);border-radius:13px;background:linear-gradient(135deg,#7a6bc2,#4aa9d0);color:white;font-size:75px}
+.station-meta .label{color:#64718b;font-size:11px}
+.station-meta h3{color:#161b2b;font-size:clamp(20px,3vw,31px);margin:10px 0 5px}
+.station-meta p{color:#5a6476;margin:0 0 21px}
+.station-buttons{gap:10px;flex-wrap:wrap}
+.station-buttons button{color:#20283b;border:1px solid #d9dfec;background:#fff;min-height:47px;border-radius:13px;font-size:16px;padding:11px 14px}
+.station-buttons button:hover{background:#edf1f7}
+.station-buttons .primary{background:#1a2948;color:white;border-color:#1a2948}
+.station-buttons .primary:hover{background:#334e7c}
+.station-buttons button[aria-pressed=true]{color:#d4418b;border-color:#edc2d9}
+.volume-wrap{color:#26344b;font-size:18px;gap:9px}
+.volume-wrap input{accent-color:#3b74bd;width:100px}
+.station-note{color:white;font-size:12px;background:#17234273;border-radius:30px;padding:8px 13px}
+.lyrics-panel{max-width:1080px;border-radius:20px;background:#f9fbffef;color:#172438;border-color:white}
+.lyrics-panel h3,.lyrics-panel p{color:#172438}
+#jpop-screen.open~.player{z-index:19}
+@media(max-width:720px){
+.station-screen{bottom:0}
+.station-body{width:calc(100% - 26px);margin:auto;align-items:stretch;padding:0 0 20px}
+.station-panel{min-height:unset;border-radius:28px;padding:22px;gap:18px;flex-direction:column;align-items:center;text-align:center}
+.station-cover{width:clamp(155px,42vw,215px);height:clamp(155px,42vw,215px);font-size:60px}
+.station-meta{width:100%}
+.station-buttons{justify-content:center;gap:8px}
+.station-buttons button{min-height:46px}
+.station-meta p{margin-bottom:16px}
+.station-head{padding:17px}
+}
+@media(max-width:420px){.station-buttons .control-text{display:none}.station-buttons button{min-width:46px;justify-content:center}.station-panel{padding:19px}}
 </style>
 </head>
 <body>
@@ -62,17 +98,19 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 </main></div>
 <section id="jpop-screen" class="station-screen" aria-label="J-Pop & Anime radio station" aria-hidden="true">
 <header class="station-head"><button id="jpop-back" class="back-stations">← All stations</button><div class="station-kicker">🌸 J-POP & ANIME</div></header>
-<div class="station-body"><h2>Escape into the<br>music.</h2><p class="station-sub">Your own little world of Japanese pop and anime soundtracks.</p>
-<div class="station-panel"><div class="station-cover" role="img" aria-label="Placeholder song cover artwork">🌸</div>
-<div class="station-meta"><span class="label">J-POP & ANIME RADIO · COMING SOON</span><h3 id="jpop-track-title">Your next favorite song</h3><p id="jpop-artist">Song artwork and now-playing details will appear here when streaming is connected.</p>
+<div class="station-body">
+<div class="station-panel">
+<div class="station-cover" role="img" aria-label="Placeholder album artwork">♫</div>
+<div class="station-meta">
+<span class="label">J-POP & ANIME RADIO</span><h3 id="jpop-track-title">Your next favorite song</h3><p id="jpop-artist">Music coming soon</p>
 <div class="station-buttons">
-<button class="primary" id="jpop-play" aria-label="Play or pause radio">▶ Play</button>
-<button id="jpop-fav" aria-pressed="false">♡ Favorite</button>
-<button id="jpop-lyrics" aria-expanded="false" aria-controls="jpop-lyrics-panel">♫ Lyrics</button>
-<label class="volume-wrap" for="jpop-volume">🔊 <input type="range" id="jpop-volume" min="0" max="100" value="70" aria-label="Station volume"></label>
+<button class="primary" id="jpop-play" aria-label="Play or pause radio" title="Play / Pause">▶ <span class="control-text">Play</span></button>
+<button id="jpop-fav" aria-pressed="false" title="Favorite this station">♡ <span class="control-text">Favorite</span></button>
+<button id="jpop-lyrics" aria-expanded="false" aria-controls="jpop-lyrics-panel" title="Show lyrics">▤ <span class="control-text">Lyrics</span></button>
+<label class="volume-wrap" for="jpop-volume">♬ <input type="range" id="jpop-volume" min="0" max="100" value="70" aria-label="Volume"></label>
 </div></div></div>
 <div id="jpop-lyrics-panel" class="lyrics-panel"><h3>♫ Lyrics</h3><p>Lyrics will appear here when a track is playing and licensed lyrics are available.</p></div>
-<p class="station-note">Station preview · Audio playback is not connected yet.</p>
+<p class="station-note">Preview mode · Streaming audio and track artwork are coming soon.</p>
 </div></section>
 <div class="player" role="region" aria-label="Radio player">
 <div class="now"><div class="cover" id="cover">♫</div><div><strong id="current-name">Choose your frequency</strong><small id="current-detail">Pick a station to explore its theme</small></div></div>
