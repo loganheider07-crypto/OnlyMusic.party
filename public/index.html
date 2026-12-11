@@ -89,7 +89,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .genre-screen .station-panel{background:linear-gradient(135deg,rgba(28,31,51,.35),var(--genre-tint));border-color:rgba(255,255,255,.32)}
 .genre-screen .station-kicker{background:rgba(20,18,32,.32)}
 @media(prefers-reduced-motion:reduce){.genre-screen *{scroll-behavior:auto}}
-.station-buttons button:disabled{opacity:.58;cursor:not-allowed}.station-buttons button:disabled:hover{background:rgba(255,255,255,.14)}</style>
+.station-buttons button:disabled{opacity:.58;cursor:not-allowed}.station-buttons button:disabled:hover{background:rgba(255,255,255,.14)}.favorite-song-art{height:175px;width:100%;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(135deg,#362657,#24253f 55%,#512e67)}.favorite-song-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.favorite-song-art img[hidden],.favorite-art-fallback[hidden]{display:none}.favorite-art-fallback{font-size:62px;color:#d9c0ff;text-shadow:0 6px 22px #0a091f}.favorite-song-card .station-info p{min-height:0}</style>
 </head>
 <body>
 <div class="app">
@@ -222,8 +222,11 @@ const songs=favoriteSongs.filter(s=>(s.title+' '+s.artist+' '+s.station).toLower
 $('section-title').textContent='Favorite songs';
 $('section-desc').textContent='Songs you liked while listening, saved in this browser.';
 $('count').textContent=songs.length+' song'+(songs.length===1?'':'s');
-list.innerHTML=songs.length?songs.map((s,i)=>`<article class="station" style="cursor:default"><div class="station-info"><div class="station-title"><h3></h3><button class="heart saved" data-remove-song="${i}" aria-label="Remove favorite song">♥</button></div><p></p><div class="station-bottom">♫ FAVORITE SONG · ${escapeText(s.station||'Radio')}</div></div></article>`).join(''):'<div class="empty" style="grid-column:1/-1">No favorite songs yet. Once streaming is connected, use the ♡ button beside the currently playing song.</div>';
-songs.forEach((s,i)=>{const cards=list.querySelectorAll('.station');if(!cards[i])return;cards[i].querySelector('h3').textContent=s.title;cards[i].querySelector('p').textContent=s.artist;cards[i].querySelector('[data-remove-song]').addEventListener('click',()=>{favoriteSongs=favoriteSongs.filter(x=>songKey(x)!==songKey(s));save();render();updateSongFavoriteButtons()})});
+list.innerHTML=songs.length?songs.map((s,i)=>`<article class="station favorite-song-card" style="cursor:default"><div class="favorite-song-art" aria-label="Album artwork"><div class="favorite-art-fallback" aria-hidden="true">♫</div><img alt="" loading="lazy" hidden></div><div class="station-info"><div class="station-title"><h3></h3><button class="heart saved" data-remove-song="${i}" aria-label="Remove favorite song">♥</button></div><p></p><div class="station-bottom">♫ FAVORITE SONG · ${escapeText(s.station||'Radio')}</div></div></article>`).join(''):'<div class="empty" style="grid-column:1/-1">No favorite songs yet. Once streaming is connected, use the ♡ button beside the currently playing song.</div>';
+songs.forEach((s,i)=>{const cards=list.querySelectorAll('.favorite-song-card');if(!cards[i])return;const card=cards[i];card.querySelector('h3').textContent=s.title;card.querySelector('p').textContent=s.artist;
+const img=card.querySelector('.favorite-song-art img');const fallback=card.querySelector('.favorite-art-fallback');
+if(typeof s.artwork==='string' && /^https:\/\//i.test(s.artwork)){img.onload=()=>{img.hidden=false;fallback.hidden=true};img.onerror=()=>{img.hidden=true;fallback.hidden=false};img.src=s.artwork}
+card.querySelector('[data-remove-song]').addEventListener('click',()=>{favoriteSongs=favoriteSongs.filter(x=>songKey(x)!==songKey(s));save();render();updateSongFavoriteButtons()})});
 return;
 }
 $('section-title').textContent=view==='about'?'About the station project':'Find your frequency';
