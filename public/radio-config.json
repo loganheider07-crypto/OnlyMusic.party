@@ -4,7 +4,6 @@
   "stations": {
     "rock": "rock",
     "jpop": "jpop",
-    "pop": "pop",
-    "lofi": "lofi"
+    "pop": "pop"
   }
 }
