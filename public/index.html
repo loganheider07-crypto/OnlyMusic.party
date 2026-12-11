@@ -89,7 +89,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .genre-screen .station-panel{background:linear-gradient(135deg,rgba(28,31,51,.35),var(--genre-tint));border-color:rgba(255,255,255,.32)}
 .genre-screen .station-kicker{background:rgba(20,18,32,.32)}
 @media(prefers-reduced-motion:reduce){.genre-screen *{scroll-behavior:auto}}
-</style>
+.station-buttons button:disabled{opacity:.58;cursor:not-allowed}.station-buttons button:disabled:hover{background:rgba(255,255,255,.14)}</style>
 </head>
 <body>
 <div class="app">
@@ -199,19 +199,42 @@ const stations=[
 {id:'pop',name:'Pop',genre:'Pop / Chart Hits',subtitle:'Big choruses, bright melodies, and feel-good hits.',icon:'✨',color:'#b38dff',art:'linear-gradient(135deg,#30235e 0%,#7546bd 53%,#db73c9 100%)',tag:'GOOD VIBES'},
 {id:'rap',name:'Rap',genre:'Hip-Hop / Rap',subtitle:'Hard-hitting beats, sharp verses, and street energy.',icon:'🎤',color:'#f2b66d',art:'linear-gradient(135deg,#211a22 0%,#68402e 54%,#c18a3a 100%)',tag:'BASS HEAVY'},
 {id:'lofi',name:'LoFi',genre:'Lo-Fi / Chill / Study',subtitle:'Soft beats for rainy nights and quiet focus.',icon:'☕',color:'#f6ae7e',art:'linear-gradient(135deg,#392d4b 0%,#865d6e 53%,#df9a73 100%)',tag:'SLOW DOWN'}];
-let chosen=null;let view='all';let term='';let favorites=new Set();try{favorites=new Set(JSON.parse(localStorage.getItem('omp-favorites')||'[]'))}catch(e){}
+let chosen=null;let view='all';let term='';
+let currentSong=null; // Populated by live now-playing metadata when streaming is connected.
+let favoriteSongs=[];try{const saved=JSON.parse(localStorage.getItem('omp-favorite-songs')||'[]');if(Array.isArray(saved))favoriteSongs=saved.filter(t=>t&&t.title&&t.artist)}catch(e){}
+function songKey(song){return (song.artist+'|'+song.title).trim().toLowerCase()}
+function isFavoriteSong(song){return !!song&&favoriteSongs.some(t=>songKey(t)===songKey(song))}
+function updateSongFavoriteButtons(){document.querySelectorAll('#jpop-fav,.genre-fav').forEach(btn=>{const liked=isFavoriteSong(currentSong);btn.disabled=!currentSong;btn.setAttribute('aria-pressed',String(liked));btn.innerHTML=liked?'♥ <span class="control-text">Favorited</span>':'♡ <span class="control-text">Favorite</span>';btn.title=currentSong?'Save this song to favorites':'Available when a song is playing';});}
+function toggleCurrentSongFavorite(){if(!currentSong){showToast('Song favorites will be available when live track information is connected.');return}
+ const key=songKey(currentSong);if(isFavoriteSong(currentSong))favoriteSongs=favoriteSongs.filter(t=>songKey(t)!==key);
+ else favoriteSongs.push({title:currentSong.title,artist:currentSong.artist,station:chosen?.name||'',artwork:currentSong.artwork||''});
+ save();updateSongFavoriteButtons();if(view==='favorites')render();
+}
+function setCurrentSong(song){currentSong=song&&song.title&&song.artist?{title:song.title,artist:song.artist,artwork:song.artwork||''}:null;updateSongFavoriteButtons()}
+
 const $=id=>document.getElementById(id);const list=$('stations');
-function save(){try{localStorage.setItem('omp-favorites',JSON.stringify([...favorites]))}catch(e){}}
+function save(){try{localStorage.setItem('omp-favorite-songs',JSON.stringify(favoriteSongs))}catch(e){}}
 function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.classList.remove('show'),3900)}
 function render(){
-const displayed=stations.filter(s=>(view!=='favorites'||favorites.has(s.id))&&(s.name+' '+s.genre+' '+s.subtitle).toLowerCase().includes(term));
-$('section-title').textContent=view==='favorites'?'Your favorites':view==='about'?'About the station project':'Find your frequency';
-$('section-desc').textContent=view==='favorites'?'Your saved station themes.':view==='about'?'A little more about OnlyMusic.party.':'Every genre has its own atmosphere.';
-$('count').textContent=displayed.length+' station'+(displayed.length===1?'':'s');
-list.innerHTML=displayed.length?displayed.map(s=>`<article class="station" style="--station:${s.color};--art:${s.art}"><div class="art"><span class="tag">${s.tag}</span><span class="art-icon" aria-hidden="true">${s.icon}</span><button class="play" data-choose="${s.id}" aria-label="Select ${s.name}">▶</button></div><div class="station-info"><div class="station-title"><h3>${s.name}</h3><button class="heart ${favorites.has(s.id)?'saved':''}" data-fave="${s.id}" aria-label="${favorites.has(s.id)?'Remove':'Add'} ${s.name} ${favorites.has(s.id)?'from':'to'} favorites">${favorites.has(s.id)?'♥':'♡'}</button></div><p>${s.subtitle}</p><div class="station-bottom"><span class="small-dot"></span> COMING SOON <span aria-hidden="true">·</span> ${s.genre}</div></div></article>`).join(''):'<div class="empty" style="grid-column:1/-1">No stations found. Try a different search or save some favorites. ♡</div>';
+const displayed=stations.filter(s=>(s.name+' '+s.genre+' '+s.subtitle).toLowerCase().includes(term));
+if(view==='favorites'){
+const songs=favoriteSongs.filter(s=>(s.title+' '+s.artist+' '+s.station).toLowerCase().includes(term));
+$('section-title').textContent='Favorite songs';
+$('section-desc').textContent='Songs you liked while listening, saved in this browser.';
+$('count').textContent=songs.length+' song'+(songs.length===1?'':'s');
+list.innerHTML=songs.length?songs.map((s,i)=>`<article class="station" style="cursor:default"><div class="station-info"><div class="station-title"><h3></h3><button class="heart saved" data-remove-song="${i}" aria-label="Remove favorite song">♥</button></div><p></p><div class="station-bottom">♫ FAVORITE SONG · ${escapeText(s.station||'Radio')}</div></div></article>`).join(''):'<div class="empty" style="grid-column:1/-1">No favorite songs yet. Once streaming is connected, use the ♡ button beside the currently playing song.</div>';
+songs.forEach((s,i)=>{const cards=list.querySelectorAll('.station');if(!cards[i])return;cards[i].querySelector('h3').textContent=s.title;cards[i].querySelector('p').textContent=s.artist;cards[i].querySelector('[data-remove-song]').addEventListener('click',()=>{favoriteSongs=favoriteSongs.filter(x=>songKey(x)!==songKey(s));save();render();updateSongFavoriteButtons()})});
+return;
 }
-function choose(id){const s=stations.find(x=>x.id===id);if(!s)return;chosen=s;$('current-name').textContent=s.name+' Radio';$('current-detail').textContent=s.genre+' · Stream coming soon';$('cover').textContent=s.icon;$('cover').style.background=s.art;document.documentElement.style.setProperty('--accent',s.color);document.documentElement.style.setProperty('--glow',s.color+'29');closeAllStations();if(s.id==='jpop')openJpop();else openGenre(s.id);showToast(s.name+' selected. Audio streaming has not been connected yet.')}
-list.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.fave){favorites.has(b.dataset.fave)?favorites.delete(b.dataset.fave):favorites.add(b.dataset.fave);save();render();return}if(b&&b.dataset.choose){choose(b.dataset.choose);return}const card=e.target.closest('.station');if(card){const pick=card.querySelector('[data-choose]');if(pick)choose(pick.dataset.choose)}});
+$('section-title').textContent=view==='about'?'About the station project':'Find your frequency';
+$('section-desc').textContent=view==='about'?'A little more about OnlyMusic.party.':'Every genre has its own atmosphere.';
+$('count').textContent=displayed.length+' station'+(displayed.length===1?'':'s');
+list.innerHTML=displayed.length?displayed.map(s=>`<article class="station" style="--station:${s.color};--art:${s.art}"><div class="art"><span class="tag">${s.tag}</span><span class="art-icon" aria-hidden="true">${s.icon}</span><button class="play" data-choose="${s.id}" aria-label="Select ${s.name}">▶</button></div><div class="station-info"><div class="station-title"><h3>${s.name}</h3></div><p>${s.subtitle}</p><div class="station-bottom"><span class="small-dot"></span> COMING SOON <span aria-hidden="true">·</span> ${s.genre}</div></div></article>`).join(''):'<div class="empty" style="grid-column:1/-1">No stations found. Try a different search.</div>';
+}
+function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function choose(id){const s=stations.find(x=>x.id===id);if(!s)return;chosen=s;$('current-name').textContent=s.name+' Radio';$('current-detail').textContent=s.genre+' · Stream coming soon';$('cover').textContent=s.icon;$('cover').style.background=s.art;document.documentElement.style.setProperty('--accent',s.color);document.documentElement.style.setProperty('--glow',s.color+'29');closeAllStations();if(s.id==='jpop')openJpop();else openGenre(s.id);setCurrentSong(null);showToast(s.name+' selected. Audio streaming has not been connected yet.')}
+list.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.choose){choose(b.dataset.choose);return}const card=e.target.closest('.station');if(card){const pick=card.querySelector('[data-choose]');if(pick)choose(pick.dataset.choose)}});
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));if(view==='about'){$('info').scrollIntoView({behavior:'smooth',block:'center'})}else{$('browse').scrollIntoView({behavior:'smooth',block:'start'})}render()}));
 $('search').addEventListener('input',e=>{term=e.target.value.toLowerCase().trim();render()});
 $('explore').addEventListener('click',()=>$('browse').scrollIntoView({behavior:'smooth'}));
@@ -219,11 +242,11 @@ $('play').addEventListener('click',()=>showToast(chosen?'The '+chosen.name+' str
 function shift(dir){const index=chosen?stations.findIndex(s=>s.id===chosen.id):0;choose(stations[(index+dir+stations.length)%stations.length].id)}
 $('prev').addEventListener('click',()=>shift(-1));$('next').addEventListener('click',()=>shift(1));
 
-function openJpop(){const p=$('jpop-screen');p.classList.add('open');p.setAttribute('aria-hidden','false');$('jpop-fav').setAttribute('aria-pressed',String(favorites.has('jpop')));$('jpop-fav').textContent=favorites.has('jpop')?'♥ Favorited':'♡ Favorite';document.body.style.overflow='hidden'}
+function openJpop(){const p=$('jpop-screen');p.classList.add('open');p.setAttribute('aria-hidden','false');updateSongFavoriteButtons();document.body.style.overflow='hidden'}
 function closeJpop(){const p=$('jpop-screen');p.classList.remove('open');p.setAttribute('aria-hidden','true');document.body.style.overflow=''}
 $('jpop-back').addEventListener('click',()=>{closeJpop();$('browse').scrollIntoView({behavior:'smooth'})});
 $('jpop-play').addEventListener('click',()=>showToast('J-Pop & Anime streaming is not connected yet. The play/pause control is ready for a future stream.'));
-$('jpop-fav').addEventListener('click',()=>{favorites.has('jpop')?favorites.delete('jpop'):favorites.add('jpop');save();render();$('jpop-fav').setAttribute('aria-pressed',String(favorites.has('jpop')));$('jpop-fav').textContent=favorites.has('jpop')?'♥ Favorited':'♡ Favorite'});
+$('jpop-fav').addEventListener('click',toggleCurrentSongFavorite);
 $('jpop-lyrics').addEventListener('click',()=>{const open=$('jpop-lyrics-panel').classList.toggle('open');$('jpop-lyrics').setAttribute('aria-expanded',String(open))});
 $('jpop-volume').addEventListener('input',e=>{$('volume').value=e.target.value});
 $('volume').addEventListener('input',e=>{$('jpop-volume').value=e.target.value});
@@ -237,8 +260,7 @@ function closeAllStations(){
 function openGenre(id){
   const p=document.getElementById(id+'-screen');if(!p)return;
   p.classList.add('open');p.setAttribute('aria-hidden','false');
-  const fav=p.querySelector('.genre-fav');const saved=favorites.has(id);
-  fav.setAttribute('aria-pressed',String(saved));fav.innerHTML=saved?'♥ <span class="control-text">Favorited</span>':'♡ <span class="control-text">Favorite</span>';
+  updateSongFavoriteButtons();
   p.querySelector('.genre-volume').value=$('volume').value;
   document.body.style.overflow='hidden';
 }
@@ -246,11 +268,7 @@ document.querySelectorAll('.genre-screen').forEach(p=>{
   const id=p.dataset.genre;
   p.querySelector('.genre-back').addEventListener('click',()=>{closeAllStations();$('browse').scrollIntoView({behavior:'smooth'})});
   p.querySelector('.genre-play').addEventListener('click',()=>showToast('The '+stations.find(s=>s.id===id).name+' stream is not connected yet.'));
-  p.querySelector('.genre-fav').addEventListener('click',()=>{
-    favorites.has(id)?favorites.delete(id):favorites.add(id);save();render();
-    const saved=favorites.has(id),b=p.querySelector('.genre-fav');
-    b.setAttribute('aria-pressed',String(saved));b.innerHTML=saved?'♥ <span class="control-text">Favorited</span>':'♡ <span class="control-text">Favorite</span>';
-  });
+  p.querySelector('.genre-fav').addEventListener('click',toggleCurrentSongFavorite);
   p.querySelector('.genre-lyrics').addEventListener('click',()=>{
     const visible=p.querySelector('.lyrics-panel').classList.toggle('open');
     p.querySelector('.genre-lyrics').setAttribute('aria-expanded',String(visible));
@@ -259,6 +277,6 @@ document.querySelectorAll('.genre-screen').forEach(p=>{
 });
 $('volume').addEventListener('input',e=>document.querySelectorAll('.genre-volume').forEach(v=>v.value=e.target.value));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.genre-screen.open'))closeAllStations()});
-$('year').textContent=new Date().getFullYear();render();
+$('year').textContent=new Date().getFullYear();render();updateSongFavoriteButtons();
 </script>
 </body></html>
